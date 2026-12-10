@@ -4,6 +4,13 @@
 
 Files are split into content-addressed chunks. Each chunk is replicated to 3 storage nodes in different failure zones. When a node dies, the cluster notices within seconds and re-creates the lost copies on its own. Every read is checked against a SHA-256, so silent disk corruption is caught and repaired. It comes with accounts, quotas, share links, a web dashboard, a CLI and Prometheus metrics.
 
+**Live demo: [chunkvault.onrender.com](https://chunkvault.onrender.com)**: create an account, upload a file, preview it, share it, and watch its chunks spread across the nodes in the Cluster tab. (The crash and recover buttons are for the admin only.)
+
+> The demo runs on Render's free plan. It sleeps after 15 minutes without visitors, so the first visit can take up to a minute. Uploaded files are wiped whenever it sleeps or redeploys, so don't store anything important there.
+
+[![CI](https://github.com/Vsr4661/chunkvault/actions/workflows/ci.yml/badge.svg)](https://github.com/Vsr4661/chunkvault/actions/workflows/ci.yml)
+![Node](https://img.shields.io/badge/node-%E2%89%A523.6-339933) ![Dependencies](https://img.shields.io/badge/runtime%20deps-0-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+
 ```
 npm install
 npm start
@@ -149,7 +156,8 @@ docker build -t chunkvault .
 docker run -p 4000:4000 -e DFS_SECRET="$(openssl rand -base64 32)" -v chunkvault:/data chunkvault
 ```
 
-- **Render:** *New → Blueprint →* pick this repo. `render.yaml` sets up the service, a generated `DFS_SECRET`, a health check and a persistent disk. The disk needs a paid instance. On the free plan, delete the `disk` block, but data will be wiped on each redeploy.
+- **Render (free plan, as used for the [live demo](https://chunkvault.onrender.com)):** *New → Web Service →* pick this repo, choose the **Docker** runtime and the **Free** instance, and set these environment variables: `DFS_SECRET` (click *Generate*), `NODES=4`, `ZONES=2`, `USER_QUOTA_MB=100`. Set the health check path to `/healthz`. There is no persistent disk on the free plan, so files reset on every restart.
+- **Render (persistent):** *New → Blueprint →* pick this repo. `render.yaml` sets up the service, a generated `DFS_SECRET`, a health check and a persistent disk. The disk needs a paid instance. On the free plan, delete the `disk` block, but data will be wiped on each redeploy.
 - **Railway / Fly.io:** deploy the Dockerfile, set `DFS_SECRET`, and mount a volume at `/data`. The platform's `PORT` is picked up automatically.
 
 > A single container survives node *process* crashes, but not the loss of the machine itself. For real fault tolerance, run nodes on separate machines.
