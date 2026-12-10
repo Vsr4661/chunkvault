@@ -1,0 +1,59 @@
+# One metadata server + 4 storage nodes in 2 zones, each in its own container
+# with its own volume: the closest thing to real separate machines.
+#
+#   export DFS_SECRET=$(openssl rand -base64 32)
+#   docker compose up --build
+#   open http://localhost:4000
+#   docker compose stop node2      # crash a node, watch the cluster heal
+#   docker compose start node2     # bring it back, watch surplus copies get trimmed
+#
+# Storage nodes are only reachable inside the compose network, so use the CLI
+# with --gateway from the host.
+
+x-node: &node
+  build: .
+  command: ["node", "src/node/main.ts"]
+  depends_on: [master]
+  restart: unless-stopped
+  healthcheck: { disable: true }
+
+x-env: &env
+  DFS_SECRET: ${DFS_SECRET:?set DFS_SECRET, e.g. export DFS_SECRET=$(openssl rand -base64 32)}
+  HOST: 0.0.0.0
+  DATA_DIR: /data
+  MASTER_URL: http://master:4000
+
+services:
+  master:
+    build: .
+    command: ["node", "src/master/main.ts"]
+    environment:
+      <<: *env
+      PORT: "4000"
+    ports: ["4000:4000"]
+    volumes: [master-data:/data]
+    restart: unless-stopped
+
+  node1:
+    <<: *node
+    environment: { <<: *env, NODE_ID: node-1, ZONE: zone-a, PORT: "5000", PUBLIC_URL: "http://node1:5000" }
+    volumes: [node1-data:/data]
+  node2:
+    <<: *node
+    environment: { <<: *env, NODE_ID: node-2, ZONE: zone-b, PORT: "5000", PUBLIC_URL: "http://node2:5000" }
+    volumes: [node2-data:/data]
+  node3:
+    <<: *node
+    environment: { <<: *env, NODE_ID: node-3, ZONE: zone-a, PORT: "5000", PUBLIC_URL: "http://node3:5000" }
+    volumes: [node3-data:/data]
+  node4:
+    <<: *node
+    environment: { <<: *env, NODE_ID: node-4, ZONE: zone-b, PORT: "5000", PUBLIC_URL: "http://node4:5000" }
+    volumes: [node4-data:/data]
+
+volumes:
+  master-data:
+  node1-data:
+  node2-data:
+  node3-data:
+  node4-data:

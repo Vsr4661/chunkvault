@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChunkVault: distributed file storage</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <div id="auth" hidden></div>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" id="brand-mark"></span><span class="hide-sm">ChunkVault</span></div>
+      <nav class="tabs">
+        <button class="tab" data-tab="files" id="tab-files">Files</button>
+        <button class="tab" data-tab="cluster" id="tab-cluster">Cluster <span class="dot" id="cluster-dot"></span></button>
+      </nav>
+      <div class="spacer"></div>
+      <div class="user" id="user"></div>
+    </header>
+
+    <main>
+      <section id="view-files" hidden>
+        <div class="page-head">
+          <div>
+            <h2>Files</h2>
+            <p>Every file is split into chunks and each chunk is kept on <b id="rf">3</b> storage nodes.</p>
+          </div>
+          <div class="spacer"></div>
+          <label class="btn primary" id="upload-btn">
+            <span id="upload-icon"></span> Upload
+            <input type="file" id="file-input" multiple hidden>
+          </label>
+        </div>
+        <div class="toolbar">
+          <div class="search"><span id="search-icon"></span><input type="search" id="search" placeholder="Search files" autocomplete="off"></div>
+          <select id="sort" aria-label="Sort files">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="big">Largest first</option>
+          </select>
+          <div class="spacer"></div>
+          <span class="num" id="file-count"></span>
+        </div>
+        <div class="card" id="files"></div>
+      </section>
+
+      <section id="view-cluster" hidden>
+        <div class="page-head">
+          <div>
+            <h2>Cluster</h2>
+            <p>Live state of the metadata server and storage nodes. Crash a node and watch the cluster repair itself.</p>
+          </div>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="section-title">Storage nodes by zone</div>
+        <div class="zones" id="zones"></div>
+        <div class="section-title">Event log</div>
+        <div class="card events" id="events"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drop-overlay" id="drop-overlay" hidden><div><span id="drop-icon"></span> Drop to upload</div></div>
+  <div class="uploads" id="uploads" hidden></div>
+  <div id="drawer-root"></div>
+  <div class="toasts" id="toasts"></div>
+</body>
+</html>

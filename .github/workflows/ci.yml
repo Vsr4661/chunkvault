@@ -1,0 +1,32 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run demo
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t chunkvault .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name cv -p 4000:4000 -e DFS_SECRET=ci-secret chunkvault
+          for i in $(seq 1 30); do curl -fs localhost:4000/healthz && break; sleep 1; done
+          curl -fs localhost:4000/api/config
+          sleep 4
+          curl -fs localhost:4000/healthz
+          docker logs cv

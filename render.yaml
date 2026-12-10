@@ -1,0 +1,22 @@
+# One-click deploy on Render: New > Blueprint > pick this repo.
+# The persistent disk needs a paid instance; on the free plan remove the
+# `disk` block and files are lost on every redeploy or restart.
+services:
+  - type: web
+    name: chunkvault
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: DFS_SECRET
+        generateValue: true
+      - key: NODES
+        value: "4"
+      - key: ZONES
+        value: "2"
+      - key: ALLOW_SIGNUP
+        value: "true"
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 5
