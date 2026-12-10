@@ -11,6 +11,21 @@ Files are split into content-addressed chunks. Each chunk is replicated to 3 sto
 [![CI](https://github.com/Vsr4661/chunkvault/actions/workflows/ci.yml/badge.svg)](https://github.com/Vsr4661/chunkvault/actions/workflows/ci.yml)
 ![Node](https://img.shields.io/badge/node-%E2%89%A523.6-339933) ![Dependencies](https://img.shields.io/badge/runtime%20deps-0-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
+![ChunkVault file list](docs/screenshots/files.png)
+
+## Screenshots
+
+| | |
+|---|---|
+| **File details:** the preview, share links and the file's replication health | **Chunk map:** every chunk of a 14 MB file has 3 copies, one in each zone |
+| ![File details with preview](docs/screenshots/file-details.png) | ![Chunk-to-node map](docs/screenshots/chunk-map.png) |
+| **Public share page:** anyone with the link can view and download, no account needed | **Light theme:** the theme follows the OS setting |
+| ![Public share page](docs/screenshots/share-page.png) | ![Light theme](docs/screenshots/files-light.png) |
+
+**Cluster view after a crash.** node-2 was crashed with *Simulate crash*. The metadata server marked it dead after 6 s of missed heartbeats and re-created its 15 chunk copies on the surviving nodes, so all 37 chunks are back to 3 copies.
+
+![Cluster view with a dead node](docs/screenshots/cluster.png)
+
 ```
 npm install
 npm start
@@ -23,6 +38,7 @@ The first account you create becomes the admin.
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [How it works](#how-it-works)
 - [Quick start](#quick-start)

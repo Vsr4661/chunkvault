@@ -130,7 +130,7 @@ async function upload(path: string): Promise<void> {
   } else {
     meta = await client.upload(name, createReadStream(path), progress(size));
   }
-  console.log(`Uploaded "${meta.name}" (${formatBytes(meta.size)}, ${meta.chunks.length} chunks)`);
+  console.log(`Uploaded "${meta.name}" (${formatBytes(meta.size)}, ${meta.chunks.length} chunk${meta.chunks.length === 1 ? "" : "s"})`);
   if (meta.dedupedChunks) console.log(`  ${meta.dedupedChunks} chunk(s) were already stored and were not sent again`);
   console.log(`  id: ${meta.id}`);
 }
